@@ -49,6 +49,7 @@
                     </a>
                     <form method="POST" action="{{ route('admin.parts.delete', $part->id) }}" class="inline">
                         @csrf
+                        @method('DELETE') <!-- important! -->
                         <button type="submit" class="bg-red-600 text-white px-2 py-1 rounded hover:bg-red-700">
                             Delete
                         </button>

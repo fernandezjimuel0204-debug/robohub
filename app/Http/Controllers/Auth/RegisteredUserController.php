@@ -7,9 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -29,6 +27,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Validate input
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -36,22 +35,19 @@ class RegisteredUserController extends Controller
             'role' => ['required', 'in:student,teacher'],
         ]);
 
+        // Create new user (status = pending)
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
-            'status' => $request->role === 'student' ? 'approved' : 'pending',
+            'status' => 'pending', // pending verification
         ]);
 
+        // Trigger Registered event (optional)
         event(new Registered($user));
 
-        // Auto-login students
-        if ($user->role === 'student') {
-            Auth::login($user);
-            return redirect()->route('student.dashboard')->with('success', 'Student account created!');
-        }
-
-        return redirect()->route('login')->with('success', 'Teacher account created! Wait for admin approval.');
+        // Redirect to login with message
+        return redirect()->route('login')->with('success', 'Account created! Wait for admin approval.');
     }
 }
